@@ -92,7 +92,7 @@ of `docker` in the following. Probably better to use podman.
    ```bash
    ├── parent_folder
    │   ├── CheMPAS-A
-   │   ├── quacs-toy-config
+   │   ├── duck-soup
    ```
    (But, these instructions will still work if you clone CheMPAS-A elsewhere.)
 
