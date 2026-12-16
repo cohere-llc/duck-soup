@@ -1,0 +1,34 @@
+[project]
+name = "duck-soup"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "mypy>=2.5.0",
+    "quacs[micm]",
+    "ruff>=0.17.7",
+]
+
+[build-system]
+requires = [
+    "uv_build>=0.9.26,<0.10.0"
+]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+quacs = { git = "https://github.com/cohere-llc/quacs" }
+
+[tool.ruff.format]
+exclude = ["src/duck_soup/parameterizations/dry_deposition/wesely/land_data.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+packages = ["duck_soup"]
+
+[[tool.mypy.overrides]]
+module = ["musica", "musica.*"]
+ignore_missing_imports = true
