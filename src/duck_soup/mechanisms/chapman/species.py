@@ -4,22 +4,20 @@
 
 from collections.abc import Callable
 
-import numpy as np
-
 import musica.mechanism_configuration as mc
+import numpy as np
 from quacs import PerCell, VariableSpec
 from quacs.micm import host_species
 
 from duck_soup.parameterizations.dry_deposition.wesely import (
     LamarqueUptake,
-    LandCoverTypes as LCT,
     Reference,
-    Seasons as SNS,
-    Species as Wesely,
     WetLeaf,
     soil_uptake,
 )
-
+from duck_soup.parameterizations.dry_deposition.wesely import LandCoverTypes as LCT
+from duck_soup.parameterizations.dry_deposition.wesely import Seasons as SNS
+from duck_soup.parameterizations.dry_deposition.wesely import Species as Wesely
 
 host_variables: dict[str, VariableSpec] = {}
 
@@ -33,28 +31,33 @@ def tracked(variable: VariableSpec) -> mc.Species:
 # Common property calculation functions
 # -------------------------------------------------------------------------
 
-def van_t_hoff(ref_value: float, dH: float, ref_temp: float = 298.0) -> Callable[(...), float]:
+
+def van_t_hoff(
+    ref_value: float, dH: float, ref_temp: float = 298.0
+) -> Callable[(...), float]:
     """Generates a van't Hoff function.
-    
+
     `ref_value` is the value of the calculated property at the reference temperature `ref_temp`.
     `dH` is the standard enthalpy change
     """
+
     def calc(temperature: float) -> float:
         return ref_value * np.exp(dH * (1.0 / temperature - 1.0 / ref_temp))
-    return calc
 
+    return calc
 
 
 # -------------------------------------------------------------------------
 # Short-lived species (not tracked across time steps)
 # -------------------------------------------------------------------------
-    
+
 O = mc.Species(name="atomic_oxygen")
 
 
 # -------------------------------------------------------------------------
 # Long-lived species (registered as per-cell variables with the host model)
 # -------------------------------------------------------------------------
+
 
 class oxygen(PerCell[float], mc.Species):
     """Molecular oxygen concentration"""
@@ -82,6 +85,7 @@ class ozone(PerCell[float], mc.Species):
         rain=WetLeaf(1000.0),
     )
 
+
 O3 = tracked(ozone.own())
 
 
@@ -102,6 +106,7 @@ class sulfur_dioxide(PerCell[float], mc.Species):
         velocity_factor=2.0,
     )
 
+
 SO2 = tracked(sulfur_dioxide.own())
 
 
@@ -116,6 +121,7 @@ class hydrogen(PerCell[float], mc.Species):
         reactivity=0.0,
         soil_uptake=soil_uptake(0.5),
     )
+
 
 H2 = tracked(hydrogen.own())
 
@@ -132,6 +138,7 @@ class carbon_monoxide(PerCell[float], mc.Species):
         soil_uptake=soil_uptake(1.0),
     )
 
+
 CO = tracked(carbon_monoxide.own())
 
 
@@ -146,21 +153,55 @@ class peroxy_acetyl_nitrate(PerCell[float], mc.Species):
         reactivity=0.1,
         lamarque_uptake=LamarqueUptake(
             coefficients={
-                LCT.URBAN: (0.0, 0.0,),
-                LCT.AGRICULTURAL: (0.006, 0.01,),
-                LCT.RANGE: (0.002, 0.005,),
-                LCT.DECIDUOUS: (0.009, 0.004,),
-                LCT.CONIFEROUS: (0.015, 0.003,),
-                LCT.MIXED_FOREST: (0.006, 0.005,),
-                LCT.WATER: (0.0, 0.0,),
-                LCT.BARREN: (0.0, 0.0,),
-                LCT.WETLAND: (0.0, 0.0,),
-                LCT.MIXED_RANGE: (0.002, 0.075,),
-                LCT.ROCKY: (0.002, 0.002,),
+                LCT.URBAN: (
+                    0.0,
+                    0.0,
+                ),
+                LCT.AGRICULTURAL: (
+                    0.006,
+                    0.01,
+                ),
+                LCT.RANGE: (
+                    0.002,
+                    0.005,
+                ),
+                LCT.DECIDUOUS: (
+                    0.009,
+                    0.004,
+                ),
+                LCT.CONIFEROUS: (
+                    0.015,
+                    0.003,
+                ),
+                LCT.MIXED_FOREST: (
+                    0.006,
+                    0.005,
+                ),
+                LCT.WATER: (
+                    0.0,
+                    0.0,
+                ),
+                LCT.BARREN: (
+                    0.0,
+                    0.0,
+                ),
+                LCT.WETLAND: (
+                    0.0,
+                    0.0,
+                ),
+                LCT.MIXED_RANGE: (
+                    0.002,
+                    0.075,
+                ),
+                LCT.ROCKY: (
+                    0.002,
+                    0.002,
+                ),
             },
             inactive_seasons=frozenset({SNS.WINTER}),
         ),
     )
+
 
 PAN = tracked(peroxy_acetyl_nitrate.own())
 
@@ -176,6 +217,7 @@ class nitrogen_dioxide(PerCell[float], mc.Species):
         reactivity=0.1,
     )
 
+
 NO2 = tracked(nitrogen_dioxide.own())
 
 
@@ -187,8 +229,9 @@ class nitrogen_monoxide(PerCell[float], mc.Species):
     transported = True
     effective_Henrys_Law_Constant = van_t_hoff(1.9e-3, 1480.0)
     wesely = Wesely(
-        reactivity = 0.0,
+        reactivity=0.0,
     )
+
 
 NO = tracked(nitrogen_monoxide.own())
 
@@ -201,8 +244,9 @@ class nitric_acid(PerCell[float], mc.Species):
     transported = True
     effective_Henrys_Law_Constant = van_t_hoff(2.1e5, 8700.0)
     wesely = Wesely(
-        reactivity = 0.0,
+        reactivity=0.0,
     )
+
 
 HNO3 = tracked(nitric_acid.own())
 
@@ -215,8 +259,9 @@ class hydrogen_peroxide(PerCell[float], mc.Species):
     transported = True
     effective_Henrys_Law_Constant = van_t_hoff(8.3e4, 7400.0)
     wesely = Wesely(
-        reactivity = 1.0,
+        reactivity=1.0,
     )
+
 
 H2O2 = tracked(hydrogen_peroxide.own())
 
@@ -232,6 +277,7 @@ class formaldehyde(PerCell[float], mc.Species):
         reactivity=0.0,
     )
 
+
 CH2O = tracked(formaldehyde.own())
 
 
@@ -245,6 +291,7 @@ class methyl_hydroperoxide(PerCell[float], mc.Species):
     wesely = Wesely(
         reactivity=0.1,
     )
+
 
 CH3OOH = tracked(methyl_hydroperoxide.own())
 
@@ -260,6 +307,7 @@ class ammonia(PerCell[float], mc.Species):
         reactivity=0.0,
     )
 
+
 NH3 = tracked(ammonia.own())
 
 
@@ -274,5 +322,6 @@ class methane(PerCell[float], mc.Species):
         reactivity=0.0,
         soil_uptake=soil_uptake(50.0),
     )
+
 
 CH4 = tracked(methane.own())

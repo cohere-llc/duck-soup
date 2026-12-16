@@ -5,10 +5,11 @@
 import math
 from collections.abc import Iterable
 
-import variables
 from quacs import Mapped, PerCell, define, element
 from quacs.accessors import lower, upper
 from quacs.variables import Definition
+
+from duck_soup.common import variables
 
 from . import fields
 
@@ -49,7 +50,9 @@ def precipitation_rate(grid_scale: float, convective: float, time_step: float) -
     return MM_TO_M * (grid_scale + convective) / time_step
 
 
-def concentration(mixing_ratio: float, dry_air_density: float, molar_mass: float) -> float:
+def concentration(
+    mixing_ratio: float, dry_air_density: float, molar_mass: float
+) -> float:
     return mixing_ratio * dry_air_density / molar_mass
 
 
@@ -69,8 +72,12 @@ MAPPING = {
     variables.snow_depth: "snowh",
     variables.land_cover: "ivgtyp",
     # Calculated from MPAS fields as they are read
-    variables.air_temperature: Mapped(air_temperature, [fields.theta_m, fields.exner, fields.qv]),
-    variables.air_pressure: Mapped(air_pressure, [fields.pressure_base, fields.pressure_p]),
+    variables.air_temperature: Mapped(
+        air_temperature, [fields.theta_m, fields.exner, fields.qv]
+    ),
+    variables.air_pressure: Mapped(
+        air_pressure, [fields.pressure_base, fields.pressure_p]
+    ),
     variables.air_density: Mapped(
         air_density, [variables.air_pressure, variables.air_temperature]
     ),
@@ -79,7 +86,9 @@ MAPPING = {
         math.hypot, [fields.uReconstructZonal, fields.uReconstructMeridional]
     ),
     variables.specific_humidity: Mapped(specific_humidity, [fields.qv]),
-    variables.layer_thickness: Mapped(layer_thickness, [upper(fields.zgrid), lower(fields.zgrid)]),
+    variables.layer_thickness: Mapped(
+        layer_thickness, [upper(fields.zgrid), lower(fields.zgrid)]
+    ),
     variables.soil_moisture: Mapped(top_soil_layer, [element(fields.smois, 0)]),
     variables.precipitation_rate: Mapped(
         precipitation_rate, [fields.rainncv, fields.raincv, variables.time_step]

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The land cover types of parameterizations for the land use categories of MPAS."""
 
-from parameterizations.dry_deposition.wesely import LandCoverTypes as Wesely
+from duck_soup.parameterizations.dry_deposition.wesely import LandCoverTypes as Wesely
 
 # The Wesely land cover type for each category of the MODIFIED_IGBP_MODIS_NOAH land use
 # data, which is the default of MPAS (`config_landuse_data`). MPAS holds the dominant

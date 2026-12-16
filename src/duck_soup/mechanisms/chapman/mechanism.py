@@ -18,24 +18,29 @@ from collections.abc import Iterable
 from typing import Any
 
 import musica.mechanism_configuration as mc
-import species
-from duck_soup.common import variables
 from quacs.micm import MicmChemistry
 from quacs.variables import Definition
-from .species import *
+
+from duck_soup.common import variables
+
+from . import species
+from .species import O2, O3, O
 
 PER_MOLE = 6.02214076e23 * 1.0e-6  # cm3 molecule-1 to m3 mol-1
 
 # third-body species (parameterized by MICM as air density)
 M = mc.Species(name="M", is_third_body=True)
 
+
 def is_micm_species(obj: Any) -> bool:
     return isinstance(obj, mc.Species)
+
 
 micm_species = {s.name: s for _, s in inspect.getmembers(species, is_micm_species)}
 
 # Phase definitions
 gas = mc.Phase(name="gas", species=[*micm_species.values(), M])
+
 
 def get_mechanism(dry_deposition: list[Any]) -> Any:
     return mc.Mechanism(
@@ -43,7 +48,9 @@ def get_mechanism(dry_deposition: list[Any]) -> Any:
         species=[*micm_species.values(), M],
         phases=[gas],
         reactions=[
-            mc.Photolysis(name=O2.name, reactants=[O2], products=[(O, 2)], gas_phase=gas),
+            mc.Photolysis(
+                name=O2.name, reactants=[O2], products=[(O, 2)], gas_phase=gas
+            ),
             mc.Arrhenius(
                 name="O+O2",
                 A=6.0e-34 * PER_MOLE**2,
@@ -52,7 +59,9 @@ def get_mechanism(dry_deposition: list[Any]) -> Any:
                 products=[O3, M],
                 gas_phase=gas,
             ),
-            mc.Photolysis(name=O3.name, reactants=[O3], products=[O, O2], gas_phase=gas),
+            mc.Photolysis(
+                name=O3.name, reactants=[O3], products=[O, O2], gas_phase=gas
+            ),
             mc.Arrhenius(
                 name="O+O3",
                 A=8.0e-12 * PER_MOLE,
@@ -72,17 +81,15 @@ class Chapman(MicmChemistry):
         name: str,
         *,
         photolysis_rate_constants: Iterable[Definition],
-        dry_deposition: dict[Definition, Any],
+        dry_deposition_rate_constants: Iterable[Definition],
+        dry_deposition_reactions: list[Any],
     ) -> None:
         super().__init__(
-            get_mechanism(dry_deposition.values()),
-            species={
-                key: species.host_variables.get(key)
-                for key in micm_species
-            },
+            get_mechanism(dry_deposition_reactions),
+            species={key: species.host_variables.get(key) for key in micm_species},
             rate_parameters={
-                **{rc.name: rc for rc in photolysis_rate_constants},
-                **{rc.name: rc for rc in dry_deposition},
+                **photolysis_rate_constants,
+                **dry_deposition_rate_constants,
             },
             temperature=variables.air_temperature,
             pressure=variables.air_pressure,

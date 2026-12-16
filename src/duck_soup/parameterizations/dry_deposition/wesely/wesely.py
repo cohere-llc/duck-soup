@@ -11,10 +11,11 @@ from collections.abc import Callable, Iterable, Mapping
 from types import SimpleNamespace
 from typing import Annotated, Any
 
-from duck_soup.common import variables
 from quacs import PerCell, QuacsState, VariableSpec, define
 from quacs.accessors import Column, Variable
 from quacs.variables import Definition
+
+from duck_soup.common import variables
 
 from ._helpers import INPUTS, loss_rate_name, tables, validate
 from .constants import GRAV, LARGE, P00, R_DRY, RIC, ROVCP, TMELT, VONKAR
@@ -78,7 +79,11 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
 
     # SEASON DETERMINATION
     # Based on month and hemisphere (simplified from CAM index_season_lai)
-    season_of, snow_season, snow_threshold = t.season_of, t.snow_season, t.snow_threshold
+    season_of, snow_season, snow_threshold = (
+        t.season_of,
+        t.snow_season,
+        t.snow_threshold,
+    )
 
     # GAS SPECIES TABLE
     # Effective Henry's Law coefficients and reactivity factors
@@ -92,7 +97,11 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
     #                      it tells you how fast this gas diffuses relative to water vapor.
     #                      used in Rb and Rsmx
     #                      D_H2O/D_x = sqrt(M_x / M_H2O)  [Wesely 1989, Table 2 footnote].
-    reactivity, diffusivity, velocity_factor = t.reactivity, t.diffusivity, t.velocity_factor
+    reactivity, diffusivity, velocity_factor = (
+        t.reactivity,
+        t.diffusivity,
+        t.velocity_factor,
+    )
     mesophyll, reference = t.mesophyll, t.reference
     wet_limit, wet_parallel, wet_override = t.wet_limit, t.wet_parallel, t.wet_override
 
@@ -113,7 +122,11 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
     # This is purely empirical, fitted to match observations.
     # (QUACS: c0_pan and k_pan are lamarque[i, c, 0] and lamarque[i, c, 1], from the
     # `lamarque_uptake` of species `i`.)
-    has_lamarque, lamarque, lamarque_active = t.has_lamarque, t.lamarque, t.lamarque_active
+    has_lamarque, lamarque, lamarque_active = (
+        t.has_lamarque,
+        t.lamarque,
+        t.lamarque_active,
+    )
 
     def season_index(month, latitude, snow_depth):
         """Determine Wesely season index from month, latitude and snow.
@@ -221,7 +234,9 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
         # of that category.)
         z0_c = z0[c, s]
         if z <= z0_c:
-            raise ValueError("The lowest grid cell is not above the roughness length of the surface.")
+            raise ValueError(
+                "The lowest grid cell is not above the roughness length of the surface."
+            )
 
         # Grid-average u*u (assumed constant across land types — Walcek 1986)
         # Friction velocity computation: cvarb = k / ln(z/z0) -> how strongly the surface
@@ -270,7 +285,9 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
         zovl = z / xmol
         if xmol < 0.0:  # unstable
             zovl = max(-1.0, zovl)
-            psih = math.exp(0.598 + 0.39 * math.log(-zovl) - 0.09 * math.log(-zovl) ** 2)
+            psih = math.exp(
+                0.598 + 0.39 * math.log(-zovl) - 0.09 * math.log(-zovl) ** 2
+            )
         else:  # stable
             psih = -5.0 * min(1.0, zovl)
         ra = max(0.0, (VONKAR - psih * cvar) / (max(ustar, 1.0e-6) * VONKAR * cvar))
@@ -327,7 +344,9 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
         # multiplicative stomatal model
         # The full stomatal resistance is Rst = ri[season,lt] * crs
         if t_sfc > TMELT and t_sfc < 313.15:
-            crs = (1.0 + (200.0 / (solar + 0.1)) ** 2) * (400.0 / max(tc * (40.0 - tc), 1.0))
+            crs = (1.0 + (200.0 / (solar + 0.1)) ** 2) * (
+                400.0 / max(tc * (40.0 - tc), 1.0)
+            )
         else:
             crs = LARGE  # no stomatal uptake outside temp range
 
@@ -348,7 +367,9 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
         f0, drat = reactivity[i], diffusivity[i]
 
         # Ground resistance (Henry's law + reactivity weighted)
-        rgsx = cts + 1.0 / (heff / (1.0e5 * max(rgss[c, s], 1.0)) + f0 / max(rgso[c, s], 1.0))
+        rgsx = cts + 1.0 / (
+            heff / (1.0e5 * max(rgss[c, s], 1.0)) + f0 / max(rgso[c, s], 1.0)
+        )
 
         # Special: H2, CO, CH4 — soil moisture dependent
         # (QUACS: the species with a `soil_uptake`.)
@@ -440,7 +461,9 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
         # -unphysical.
         return max(10.0, rc)
 
-    def velocity(i, c, s, heff, wind, t_air, p_air, q, t_sfc, p_sfc, solar, rain, soilw):
+    def velocity(
+        i, c, s, heff, wind, t_air, p_air, q, t_sfc, p_sfc, solar, rain, soilw
+    ):
         """Compute Wesely (1989) gas dry deposition velocity for a single species.
 
         This is the  CAM implementation translated to Python.
@@ -464,7 +487,9 @@ def _physics(t: SimpleNamespace) -> tuple[Callable[..., int], Callable[..., floa
         Returns Vd : deposition velocity [m/s]
         """
         if c < 0 or c >= known.size or not known[c]:
-            raise ValueError("A column has a land cover category with no Wesely land cover type.")
+            raise ValueError(
+                "A column has a land cover category with no Wesely land cover type."
+            )
 
         # Ra and Rb
         ra, ustar = aerodynamics(c, s, wind, t_air, p_air, q, t_sfc, p_sfc)
@@ -591,5 +616,7 @@ class WeselyDeposition:
         ]
 
     def run(self, state: QuacsState) -> None:
-        for index, (kernel, rate) in enumerate(zip(self._kernels, self.rates.values(), strict=True)):
+        for index, (kernel, rate) in enumerate(
+            zip(self._kernels, self.rates.values(), strict=True)
+        ):
             state.for_each_column(kernel, loss_rate=rate, species_index=index)

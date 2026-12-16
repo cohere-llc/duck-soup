@@ -9,7 +9,13 @@ RUN dnf -y install \
         python3-matplotlib \
     && dnf clean all
 
-COPY . quacs-toy-config
+ENV MPAS_ROOT=/mpas
+
+COPY . duck-soup
+
+# Install the duck-soup package into the QUACS virtual environment
+# that is already active in the base image
+RUN /usr/local/quacs-venv/bin/pip install --no-cache-dir "./duck-soup"
 
 RUN mkdir /output
 

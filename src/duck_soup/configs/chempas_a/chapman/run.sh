@@ -15,6 +15,7 @@
 # Prerequisites:
 #   - init_atmosphere_model and atmosphere_model built
 #   - 480-km mesh and static file downloaded (quacs/download_data.sh)
+#   - environment variable MPAS_ROOT set to the root MPAS-A folder path
 #
 # Usage: quacs-toy-config/dry_deposition/run_chempas_config.sh [NPROCS [QUACS_CONFIG]]
 #   NPROCS:       number of MPI ranks (default: 1)
@@ -22,9 +23,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-MPAS_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+MPAS_DIR="${MPAS_ROOT}"
 NPROCS="${1:-1}"
-QUACS_CONFIG="$(realpath "${2:-${SCRIPT_DIR}/chempas_config.py}")"
+QUACS_CONFIG="$(realpath "${2:-${SCRIPT_DIR}/config.py}")"
 
 MESH="x1.2562"
 START_TIME="2010-10-23_00:00:00"

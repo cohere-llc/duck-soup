@@ -13,8 +13,9 @@ from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import numpy as np
-from duck_soup.common import variables
 from quacs.variables import Definition, is_definition
+
+from duck_soup.common import variables
 
 from .constants import WATER_KG_MOL
 from .types import LandCoverSet, Reference, Species
@@ -50,9 +51,12 @@ INPUTS = (
     variables.month,
 )
 
+
 def depositing_species(module: ModuleType) -> list[Definition]:
     """Returns the variable definitions in `module` that have a `wesely` property."""
-    return [d for _, d in inspect.getmembers(module, is_definition) if hasattr(d, "wesely")]
+    return [
+        d for _, d in inspect.getmembers(module, is_definition) if hasattr(d, "wesely")
+    ]
 
 
 def loss_rate_name(species: Definition) -> str:
@@ -75,7 +79,7 @@ def validate(
     categories: Mapping[int, Any],
 ) -> None:
     """Raises a `ValueError` that lists everything the scheme needs and was not given.
-    
+
     The validation checks that:
     - each land cover type is associated with a non-negative index
     - each month is mapped to a season
@@ -85,9 +89,12 @@ def validate(
     """
     problems: list[str] = []
     if not categories or any(
-        isinstance(index, bool) or not isinstance(index, int) or index < 0 for index in categories
+        isinstance(index, bool) or not isinstance(index, int) or index < 0
+        for index in categories
     ):
-        problems.append("`categories` must give a land cover type for category numbers >= 0")
+        problems.append(
+            "`categories` must give a land cover type for category numbers >= 0"
+        )
     if set(land_cover.season_by_month) != set(range(1, 13)):
         problems.append("the land cover `season_by_month` needs every month, 1 to 12")
     if problems:
@@ -100,7 +107,9 @@ def validate(
         for cover in sorted(covers, key=str):
             values = table[cover].value if cover in table else {}
             if missing := [str(season) for season in seasons if season not in values]:
-                problems.append(f"the land cover `{field}` has no value for '{cover}' in {missing}")
+                problems.append(
+                    f"the land cover `{field}` has no value for '{cover}' in {missing}"
+                )
 
     names = [definition.name for definition in species]
     if repeated := sorted({name for name in names if names.count(name) > 1}):
@@ -109,10 +118,16 @@ def validate(
         label = f"species '{definition.name}'"
         wesely = getattr(definition, "wesely", None)
         if not isinstance(wesely, Species):
-            problems.append(f"{label}: `wesely` must be a wesely `Species`, not {wesely!r}")
+            problems.append(
+                f"{label}: `wesely` must be a wesely `Species`, not {wesely!r}"
+            )
             continue
         weight = getattr(definition, "molecular_weight_kg_mol", None)
-        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or weight <= 0.0:
+        if (
+            isinstance(weight, bool)
+            or not isinstance(weight, (int, float))
+            or weight <= 0.0
+        ):
             problems.append(f"{label}: needs `molecular_weight_kg_mol` > 0 [kg mol-1]")
         henry = getattr(definition, "effective_Henrys_Law_Constant", None)
         if not callable(henry):
@@ -125,10 +140,14 @@ def validate(
                 value = float(henry(298.0))
             except Exception as error:  # noqa: BLE001
                 reason = str(error).strip().splitlines()[0]
-                problems.append(f"{label}: `effective_Henrys_Law_Constant(298.0)` failed: {reason}")
+                problems.append(
+                    f"{label}: `effective_Henrys_Law_Constant(298.0)` failed: {reason}"
+                )
             else:
                 if not (math.isfinite(value) and value > 0.0):
-                    problems.append(f"{label}: `effective_Henrys_Law_Constant(298.0)` is {value}")
+                    problems.append(
+                        f"{label}: `effective_Henrys_Law_Constant(298.0)` is {value}"
+                    )
         if isinstance(wesely.reactivity, bool) or not 0.0 <= wesely.reactivity <= 1.0:
             problems.append(f"{label}: `reactivity` must be between 0 and 1")
         if wesely.velocity_factor <= 0.0:
@@ -136,7 +155,9 @@ def validate(
         if wesely.reference is not None and (wesely.dew is None or wesely.rain is None):
             problems.append(f"{label}: a reference gas needs `dew` and `rain`")
         if wesely.reference is None and (
-            wesely.dew is not None or wesely.rain is not None or wesely.wet_leaf_overrides
+            wesely.dew is not None
+            or wesely.rain is not None
+            or wesely.wet_leaf_overrides
         ):
             problems.append(
                 f"{label}: `dew`, `rain` and `wet_leaf_overrides` are only used for a "
@@ -148,7 +169,9 @@ def validate(
         ):
             if uptake is None:
                 continue
-            if missing := sorted(str(cover) for cover in covers - set(uptake.coefficients)):
+            if missing := sorted(
+                str(cover) for cover in covers - set(uptake.coefficients)
+            ):
                 problems.append(f"{label}: `{field}` has no coefficients for {missing}")
     if problems:
         raise ValueError(_message(problems))
@@ -192,7 +215,10 @@ def tables(
     def active(uptakes: list[Any]) -> np.ndarray:
         return np.array(
             [
-                [uptake is not None and season not in uptake.inactive_seasons for season in seasons]
+                [
+                    uptake is not None and season not in uptake.inactive_seasons
+                    for season in seasons
+                ]
                 for uptake in uptakes
             ],
             dtype=np.bool_,
@@ -210,37 +236,57 @@ def tables(
         water[index] = cover in land_cover.open_water
         for i, w in enumerate(wesely):
             wet_override[i, index] = (w.wet_leaf_overrides or {}).get(cover, np.nan)
-            soil_log[i, index] = soil[i] is not None and cover in soil[i].log_soil_moisture
+            soil_log[i, index] = (
+                soil[i] is not None and cover in soil[i].log_soil_moisture
+            )
 
     return SimpleNamespace(
-        **{name: seasonal(getattr(land_cover, field)) for name, field in _SEASONAL.items()},
+        **{
+            name: seasonal(getattr(land_cover, field))
+            for name, field in _SEASONAL.items()
+        },
         known=known,
         water=water,
         # The season of each month, in the northern and then the southern hemisphere
         season_of=np.array(
             [
                 [seasons.index(by_month[month]) for month in range(1, 13)],
-                [seasons.index(by_month[(month + 5) % 12 + 1]) for month in range(1, 13)],
+                [
+                    seasons.index(by_month[(month + 5) % 12 + 1])
+                    for month in range(1, 13)
+                ],
             ]
         ),
-        snow_season=-1 if land_cover.snow_season is None else seasons.index(land_cover.snow_season),
+        snow_season=-1
+        if land_cover.snow_season is None
+        else seasons.index(land_cover.snow_season),
         snow_threshold=float(land_cover.snow_depth_threshold),
         reactivity=np.array([w.reactivity for w in wesely], dtype=np.float64),
         # The diffusivity of water vapor relative to that of the species
         diffusivity=np.sqrt(
-            np.array([d.molecular_weight_kg_mol for d in species], dtype=np.float64) / WATER_KG_MOL
+            np.array([d.molecular_weight_kg_mol for d in species], dtype=np.float64)
+            / WATER_KG_MOL
         ),
         velocity_factor=np.array([w.velocity_factor for w in wesely], dtype=np.float64),
         mesophyll=np.array([w.mesophyll_resistance for w in wesely], dtype=np.bool_),
         reference=np.array(
-            [{None: 0, Reference.SOLUBLE: 1, Reference.REACTIVE: 2}[w.reference] for w in wesely]
+            [
+                {None: 0, Reference.SOLUBLE: 1, Reference.REACTIVE: 2}[w.reference]
+                for w in wesely
+            ]
         ),
         # For dew and then rain
         wet_limit=np.array(
-            [[np.nan if leaf is None else leaf.limit for leaf in (w.dew, w.rain)] for w in wesely]
+            [
+                [np.nan if leaf is None else leaf.limit for leaf in (w.dew, w.rain)]
+                for w in wesely
+            ]
         ).reshape(nspe, 2),
         wet_parallel=np.array(
-            [[leaf is not None and leaf.dry_leaf_pathway for leaf in (w.dew, w.rain)] for w in wesely],
+            [
+                [leaf is not None and leaf.dry_leaf_pathway for leaf in (w.dew, w.rain)]
+                for w in wesely
+            ],
             dtype=np.bool_,
         ).reshape(nspe, 2),
         wet_override=wet_override,
@@ -249,7 +295,9 @@ def tables(
         soil_factor=np.array([1.0 if u is None else u.resistance_factor for u in soil]),
         soil_log=soil_log,
         soil_active=active(soil),
-        has_lamarque=np.array([uptake is not None for uptake in lamarque], dtype=np.bool_),
+        has_lamarque=np.array(
+            [uptake is not None for uptake in lamarque], dtype=np.bool_
+        ),
         lamarque=coefficients(lamarque, 2),
         lamarque_active=active(lamarque),
     )

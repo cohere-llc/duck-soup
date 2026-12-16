@@ -4,21 +4,17 @@
 
 import math
 
-from duck_soup.common import variables
-from quacs import PerCell, QuacsState, VariableSpec, attach_variables, define
+from quacs import PerCell, QuacsState, VariableSpec, define
 from quacs.accessors import Variable
 from quacs.variables import Definition
 
+from duck_soup.common import variables
 
 # Variables needed to calculate photolysis with PhotoBomb
 INPUTS = (
     variables.latitude,
     variables.air_pressure,
 )
-
-def photo_rxn_name(species: Definition) -> str:
-    """Returns the MICM name of a reaction that dry deposits the given species."""
-    return f"PHOTO.{species.name}"
 
 
 class PhotoBomb:
@@ -38,28 +34,30 @@ class PhotoBomb:
 
     def __init__(
         self,
-        species: dict[str, float],
+        reactions: dict[str, float],
         pressure_scale: float = 3000.0,
     ) -> None:
         self.rate_constants: dict[str, tuple[Definition, float]] = {
-            pair[0].name: (define(
-                photo_rxn_name(pair[0]),
-                PerCell[float],
-                units="s-1",
-                description=f"Photolysis rate constant of {pair[0].name}",
-                hook_scoped=True,
-                is_rate_constant=True,
-            ), pair[1])
-            for pair in species
+            name: (
+                define(
+                    f"photolysis_{name}",
+                    PerCell[float],
+                    units="s-1",
+                    description=f"Photolysis rate constant of {name}",
+                    hook_scoped=True,
+                    is_rate_constant=True,
+                ),
+                rc,
+            )
+            for name, rc in reactions.items()
         }
         self._pressure_scale = pressure_scale
 
     def register_variables(self) -> list[VariableSpec]:
         return [
             *(v.read_only() for v in INPUTS),
-            *(pair[0].own() for pair in self.rate_constants.values())
+            *(pair[0].own() for pair in self.rate_constants.values()),
         ]
-
 
     def run(self, state: QuacsState) -> None:
         def set_rates(
@@ -73,9 +71,10 @@ class PhotoBomb:
             sunlight *= math.exp(-air_pressure.get() / pressure_scale)
             rate_constant.set(top_of_atmosphere_rate_constant * sunlight)
 
-        for pair in self.rate_constants:
+        for pair in self.rate_constants.values():
             state.for_each_cell(
                 set_rates,
                 rate_constant=pair[0],
                 top_of_atmosphere_rate_constant=pair[1],
+                pressure_scale=self._pressure_scale,
             )

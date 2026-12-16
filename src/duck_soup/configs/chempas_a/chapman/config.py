@@ -10,8 +10,7 @@ from duck_soup.configs.chempas_a.chapman.mechanism import (
     photo_bomb,
     wesely,
 )
-from mpas import MAPPING, tracers
-
+from duck_soup.configs.chempas_a.chapman.mpas import MAPPING, tracers
 
 # The parameterizations to run at each CheMPAS hook, in order.
 hooks = {

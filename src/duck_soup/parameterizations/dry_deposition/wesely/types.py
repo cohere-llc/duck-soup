@@ -23,13 +23,13 @@ class Seasons(StrEnum):
 
     AUTUMN = auto()
     """Autumn with unharvested crops"""
-    
+
     LATE_AUTUMN = auto()
     """Late autumn after frost, no snow"""
-    
+
     WINTER = auto()
     """Winter, snow on ground, subfreezing"""
-    
+
     SPRING = auto()
     """Transitional spring with partially green short annuals"""
 
@@ -72,7 +72,7 @@ class LandCoverTypes(StrEnum):
 
 
 @dataclass(frozen=True)
-class SeasonalValues[SNS=Seasons, T=float]:
+class SeasonalValues[SNS = Seasons, T = float]:
     """Values of a property for each season."""
 
     value: dict[SNS, T]
@@ -107,12 +107,12 @@ class WetLeaf:
 @dataclass(frozen=True)
 class SoilUptake[LCT = LandCoverTypes, SNS = Seasons]:
     """Uptake by soil microbes, in place of the ground surface resistance.
-    
+
     Species like H2 and CO are deposited almost entirely by soil microbial
     consumption. This is different from the resistance framework used for other
     gases. The deposition rate depends on soil moisture in a non-linear way:
         Too dry -> no microbes active.
-        Too wet -> oxygen limited. 
+        Too wet -> oxygen limited.
     The quadratic formula:
     ```
     dv_soil = h2_c[lt] + soilw * (h2_b[lt] + soilw * h2_a[lt])
@@ -136,7 +136,7 @@ class SoilUptake[LCT = LandCoverTypes, SNS = Seasons]:
 @dataclass(frozen=True)
 class LamarqueUptake[LCT = LandCoverTypes, SNS = Seasons]:
     """Empirical stomatal uptake, in place of the stomatal and mesophyll resistances.
-    
+
     Lamarque empirical update coefficients (`c0`, `k`) are used to apply the
     J.F. Lamarque (JFL) modification in the CAM code for uptake, based on empirical
     observations.
@@ -148,7 +148,7 @@ class LamarqueUptake[LCT = LandCoverTypes, SNS = Seasons]:
     ```
     Rsmx = 1 / (c0 * (1 - exp(-k * dewm * rs * drat * 1e-2)))
     ```
-    At high stomatal resistance, PAN deposition reaches a maximum set by `c0`. 
+    At high stomatal resistance, PAN deposition reaches a maximum set by `c0`.
     The `k` parameter controls how fast it saturates. This is purely empirical,
     fitted to match observations.
     """
@@ -161,7 +161,7 @@ class LamarqueUptake[LCT = LandCoverTypes, SNS = Seasons]:
 
 
 @dataclass(frozen=True)
-class Species[LCT=LandCoverTypes, SNS=Seasons]:
+class Species[LCT = LandCoverTypes, SNS = Seasons]:
     """Properties of a chemical species for the Wesely scheme.
 
     The scheme also uses these properties of the definition of the species:
@@ -204,7 +204,7 @@ class Species[LCT=LandCoverTypes, SNS=Seasons]:
 
     wet_leaf_overrides: dict[LCT, float] | None = None
     """Fixed wet-leaf resistance overrides [s/m]"""
-    
+
     soil_uptake: SoilUptake[LCT, SNS] | None = None
     """Parameters for uptake by soil microbes."""
 
@@ -216,7 +216,7 @@ class Species[LCT=LandCoverTypes, SNS=Seasons]:
 
 
 @dataclass(frozen=True)
-class LandCoverSet[LCT=LandCoverTypes, SNS=Seasons]:
+class LandCoverSet[LCT = LandCoverTypes, SNS = Seasons]:
     """Physical properties of the Wesely scheme for a collection of land cover
     types"""
 
@@ -228,7 +228,7 @@ class LandCoverSet[LCT=LandCoverTypes, SNS=Seasons]:
     drought), resistance shoots up to near-infinite. Depends on both what kind
     of vegetation it is AND what season it is.
     """
-    
+
     upper_canopy_leaf_resistance: dict[LCT, SeasonalValues[SNS]]
     """Resistance of leaves in the upper canopy. [s/m]
     
@@ -279,7 +279,7 @@ class LandCoverSet[LCT=LandCoverTypes, SNS=Seasons]:
         Rgs_gas = cts + 1 / (H* / (1e5 * rgss) + f0 / rgso)
     ```
     """
-    
+
     ground_resistance_reactive: dict[LCT, SeasonalValues[SNS]]
     """Ground surface resistance for the reactive reference species.
     

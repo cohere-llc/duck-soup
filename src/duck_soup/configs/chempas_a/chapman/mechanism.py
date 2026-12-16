@@ -8,6 +8,8 @@ import inspect
 from typing import Any
 
 import musica.mechanism_configuration as mc
+from quacs.variables import is_definition
+
 from duck_soup.mechanisms.chapman import species
 from duck_soup.mechanisms.chapman.mechanism import Chapman, gas
 from duck_soup.parameterizations.dry_deposition.wesely import (
@@ -18,16 +20,19 @@ from duck_soup.parameterizations.dry_deposition.wesely import (
 )
 from duck_soup.parameterizations.photolysis.photo_bomb import PhotoBomb
 from duck_soup.parameterizations.util.initial_composition import InitialComposition
-from quacs.variables import is_definition
 
 from .mpas import MODIS_TO_WESELY
 
-TRACKED_SPECIES_VARS = [definition for _, definition in inspect.getmembers(species, is_definition)]
+TRACKED_SPECIES_VARS = [
+    definition for _, definition in inspect.getmembers(species, is_definition)
+]
+
 
 def is_micm_species(obj: Any) -> bool:
     return isinstance(obj, mc.Species)
 
-MICM_SPECIES = {s.name: s for s, _ in inspect.getmembers(species, is_micm_species)}
+
+MICM_SPECIES = {s.name: s for _, s in inspect.getmembers(species, is_micm_species)}
 
 # The mass mixing ratios [kg kg-1] that the chemistry starts from, in every grid cell
 INITIAL_COMPOSITION = {
@@ -61,35 +66,45 @@ PHOTO_PARAMS = {
 }
 
 photo_bomb = PhotoBomb(PHOTO_PARAMS)
+photo_rate_constants = {
+    f"PHOTO.{name}": pair[0] for name, pair in photo_bomb.rate_constants.items()
+}
 
 # ----------------------------------------------
 # Wesley dry deposition
 # ----------------------------------------------
 
 # dry deposition reactions
-dry_deposition_species = depositing_species(species)
-dry_deposition = {
-    definition: mc.FirstOrderLoss(
+dry_deposition_rate_constants = {
+    loss_rate_name(definition): definition for definition in depositing_species(species)
+}
+dry_deposition_reactions = [
+    mc.FirstOrderLoss(
         name=loss_rate_name(definition).removeprefix("LOSS."),
         reactants=[MICM_SPECIES[definition.name]],
         gas_phase=gas,
     )
-    for definition in dry_deposition_species
-}
+    for definition in dry_deposition_rate_constants.values()
+]
 
 # Map to MPAS land use types (MODIFIED_IGBP_MODIS_NOAH)
 wesely = WeselyDeposition(
-    dry_deposition_species,
+    dry_deposition_rate_constants.values(),
     WESELY_DATA,
-    MODIS_TO_WESELY,    
+    MODIS_TO_WESELY,
 )
 
 # ----------------------------------------------
 # MICM: Chapman
 # ----------------------------------------------
 
-chapman = Chapman(
-    "chapman",
-    photolysis_rate_constants=[pair[0] for pair in photo_bomb.rate_constants],
-    dry_deposition=dry_deposition,
-)
+try:
+    chapman = Chapman(
+        "chapman",
+        photolysis_rate_constants=photo_rate_constants,
+        dry_deposition_rate_constants=dry_deposition_rate_constants,
+        dry_deposition_reactions=dry_deposition_reactions,
+    )
+except Exception as err:
+    print(err)
+    raise
