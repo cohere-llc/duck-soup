@@ -46,6 +46,7 @@ class PhotoBomb:
                     description=f"Photolysis rate constant of {name}",
                     hook_scoped=True,
                     is_rate_constant=True,
+                    range=(0, 1),
                 ),
                 rc,
             )

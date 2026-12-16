@@ -68,6 +68,9 @@ The `configs/` folder is the only place where code is aware of every component o
 configurations defined in this way prevents the problem of having many options that can be
 turned on or off and users inadvertently using incompatible sets of options.
 
+Also included in config folders are profiling scripts for parameterizations used in that
+configuration. You can run them to get timing and input/output ranges from the QUACS
+profiler.
 
 ## Running Configurations
 

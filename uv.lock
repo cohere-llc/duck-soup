@@ -645,7 +645,7 @@ wheels = [
 [[package]]
 name = "quacs"
 version = "0.1.0"
-source = { git = "https://github.com/cohere-llc/quacs#41378971c1d3508f67cab6d2ecc76f78d71361ec" }
+source = { git = "https://github.com/cohere-llc/quacs#c6df9c93b1205ca4acaefb8ac4a4d5e3a777b001" }
 dependencies = [
     { name = "numba" },
     { name = "numpy" },

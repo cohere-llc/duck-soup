@@ -601,6 +601,7 @@ class WeselyDeposition:
                 description=f"Dry deposition loss rate of {definition.name}",
                 hook_scoped=True,
                 is_rate_constant=True,
+                range=(0, 1),
             )
             for definition in self._species
         }

@@ -4,115 +4,117 @@
 
 from quacs import PerCell, PerColumn, PerDomain, PerSurfaceCell
 
+from duck_soup.common.constants import GAS_CONSTANT, PI
+
+_temperature_range = (180, 350)
+_pressure_range = (1, 105000)
+
 
 class latitude(PerColumn[float]):
     """Latitude"""
 
     units = "rad"
+    range = (-PI / 2, PI / 2)
 
 
 class time_step(PerDomain[float]):
     """Model time step"""
 
     units = "s"
+    range = (1, 3600)
 
 
 class air_temperature(PerCell[float]):
     """Air temperature"""
 
     units = "K"
+    range = _temperature_range
 
 
 class air_pressure(PerCell[float]):
     """Air pressure"""
 
     units = "Pa"
+    range = _pressure_range
 
 
 class air_density(PerCell[float]):
     """Amount of air per volume"""
 
     units = "mol m-3"
+    range = (
+        p / (t * GAS_CONSTANT) for p, t in zip(_pressure_range, _temperature_range)
+    )
 
 
 class dry_air_density(PerCell[float]):
     """Mass of dry air per volume"""
 
     units = "kg m-3"
-
-
-class oxygen_photolysis_rate(PerCell[float]):
-    """Rate of photolysis of molecular oxygen"""
-
-    name = "PHOTO.O2"
-    units = "s-1"
-    is_rate_constant = True
-    hook_scoped = True
-    clear_at_hook_start = False
-
-
-class ozone_photolysis_rate(PerCell[float]):
-    """Rate of photolysis of ozone"""
-
-    name = "PHOTO.O3"
-    units = "s-1"
-    is_rate_constant = True
-    hook_scoped = True
-    clear_at_hook_start = False
+    range = (1e-10, 2)
 
 
 class wind_speed(PerCell[float]):
     """Horizontal wind speed"""
 
     units = "m s-1"
+    range = (0, 100)
 
 
 class specific_humidity(PerCell[float]):
     """Mass of water vapor per mass of moist air"""
 
     units = "kg kg-1"
+    range = (1e-10, 0.99)
 
 
 class layer_thickness(PerCell[float]):
     """Height of a grid cell, from its lower to its upper interface"""
 
     units = "m"
+    range = (5, 50000)
 
 
 class surface_temperature(PerSurfaceCell[float]):
     """Temperature of the ground or water surface"""
 
     units = "K"
+    range = (180, 350)
 
 
 class surface_pressure(PerSurfaceCell[float]):
     """Air pressure at the surface"""
 
     units = "Pa"
+    range = (500, 105000)
 
 
 class surface_downward_shortwave_flux(PerSurfaceCell[float]):
     """Downward shortwave radiation at the surface"""
 
     units = "W m-2"
+    range = (0, 1000)
 
 
 class snow_depth(PerSurfaceCell[float]):
     """Depth of the snow on the ground"""
 
     units = "m"
+    range = (0, 10)
 
 
 class soil_moisture(PerSurfaceCell[float]):
     """Volume of water per volume of soil, near the top of the soil"""
 
     units = "m3 m-3"
+    range = (0, 1)
 
 
 class precipitation_rate(PerSurfaceCell[float]):
     """Rate of rainfall at the surface, as a depth of water per time"""
 
     units = "m s-1"
+    range = (0, 1e-3)
 
 
 class land_cover(PerSurfaceCell[int]):
@@ -125,3 +127,4 @@ class month(PerDomain[int]):
     """Month of the year, from 1 to 12"""
 
     units = "1"
+    range = (1, 12)
