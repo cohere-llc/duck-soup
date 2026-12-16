@@ -1,9 +1,9 @@
 # Copyright (C) 2026 University of Arizona and University Corporation for Atmospheric Research
 # SPDX-License-Identifier: Apache-2.0
-"""Profiles the Wesely dry deposition scheme.
+"""Profiles the Wesely dry deposition parameterization.
 
 Run inside the `quacs-toy` container with:
-    /usr/local/quacs-venv/bin/python quacs-toy-config/dry_deposition/profile_wesely.py
+    /usr/local/quacs-venv/bin/python duck-soup/src/duck-soup/configs/chempas-a/chapman/profile/wesely.py
 """
 
 from __future__ import annotations
