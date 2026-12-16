@@ -59,10 +59,10 @@ def depositing_species(module: ModuleType) -> list[Definition]:
     ]
 
 
-def loss_rate_name(species: Definition) -> str:
-    """Returns the name of the variable for the dry deposition loss rate of a species.
+def loss_reaction_name(species: Definition) -> str:
+    """Returns the name of the variable for the dry deposition loss reaction of a species.
 
-    This is MICM's name for the rate of a first-order loss reaction called
+    This is MICM's name for the first-order loss reaction called
     `dry_deposition_<species>`.
     """
     return f"LOSS.dry_deposition_{species.name}"

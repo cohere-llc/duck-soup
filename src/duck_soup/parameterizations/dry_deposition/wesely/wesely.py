@@ -17,7 +17,7 @@ from quacs.variables import Definition
 
 from duck_soup.common import variables
 
-from ._helpers import INPUTS, loss_rate_name, tables, validate
+from ._helpers import INPUTS, loss_reaction_name, tables, validate
 from .constants import GRAV, LARGE, P00, R_DRY, RIC, ROVCP, TMELT, VONKAR
 from .types import LandCoverSet
 
@@ -522,7 +522,7 @@ def _kernel(
 
     def deposit(
         column: Column,
-        loss_rate: Variable,
+        loss_rate_constant: Variable,
         air_temperature: variables.air_temperature,
         air_pressure: variables.air_pressure,
         wind_speed: variables.wind_speed,
@@ -558,14 +558,15 @@ def _kernel(
             float(precipitation_rate.get()),
             float(soil_moisture.get()),
         )
-        loss_rate.set(vd / float(layer_thickness.get()))
+        loss_rate_constant.set(vd / float(layer_thickness.get()))
 
     return deposit
 
 
 class WeselyDeposition:
-    """Sets the dry deposition loss rate [s-1] of each species in the grid cell at the
-    surface, for a chemistry solver to apply. The rates are zero everywhere else.
+    """Sets the rate constant [s-1] for each dry deposition reaction in the grid
+    cell at the surface, for a chemistry solver to apply. The rate constants are zero
+    everywhere else.
 
     `species`: the variable definitions of the species that are deposited. Each needs
                a `wesely` property, `molecular_weight_kg_mol`, and
@@ -574,8 +575,8 @@ class WeselyDeposition:
     `categories`: the land cover type of `land_cover` for each land cover category
                   number of the host application.
 
-    `rates` has the loss rate variable of each species, by the name of the species. They
-    are hook-scoped variables, named by `loss_rate_name`.
+    `rate_constants` has the loss rate constant variable for each reaction, by the
+    name of the reaction. They are hook-scoped variables, named by `loss_reaction_name`.
 
     Raises `ValueError` if a species or the land cover is missing something that the
     scheme uses.
@@ -593,12 +594,12 @@ class WeselyDeposition:
         validate(self._species, land_cover, categories)
         self.tables = tables(self._species, land_cover, categories)
         season_index, velocity = _physics(self.tables)
-        self.rates: dict[str, Definition] = {
+        self.rate_constants: dict[str, Definition] = {
             definition.name: define(
-                loss_rate_name(definition),
+                loss_reaction_name(definition),
                 PerCell[float],
                 units="s-1",
-                description=f"Dry deposition loss rate of {definition.name}",
+                description=f"Dry deposition loss rate constant for {definition.name}",
                 hook_scoped=True,
                 is_rate_constant=True,
                 range=(0, 1),
@@ -613,11 +614,13 @@ class WeselyDeposition:
     def register_variables(self) -> list[VariableSpec]:
         return [
             *(definition.read_only() for definition in INPUTS),
-            *(rate.own() for rate in self.rates.values()),
+            *(rc.own() for rc in self.rate_constants.values()),
         ]
 
     def run(self, state: QuacsState) -> None:
-        for index, (kernel, rate) in enumerate(
-            zip(self._kernels, self.rates.values(), strict=True)
+        for index, (kernel, rate_constant) in enumerate(
+            zip(self._kernels, self.rate_constants.values(), strict=True)
         ):
-            state.for_each_column(kernel, loss_rate=rate, species_index=index)
+            state.for_each_column(
+                kernel, loss_rate_constant=rate_constant, species_index=index
+            )

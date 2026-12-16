@@ -15,7 +15,7 @@ from .types import (
     Species,
     WetLeaf,
 )
-from .wesely import WeselyDeposition, loss_rate_name
+from .wesely import WeselyDeposition, loss_reaction_name
 
 __all__ = [
     "WESELY_DATA",
@@ -30,6 +30,6 @@ __all__ = [
     "WeselyDeposition",
     "WetLeaf",
     "depositing_species",
-    "loss_rate_name",
+    "loss_reaction_name",
     "soil_uptake",
 ]

@@ -16,7 +16,7 @@ from duck_soup.parameterizations.dry_deposition.wesely import (
     WESELY_DATA,
     WeselyDeposition,
     depositing_species,
-    loss_rate_name,
+    loss_reaction_name,
 )
 from duck_soup.parameterizations.photolysis.photo_bomb import PhotoBomb
 from duck_soup.parameterizations.util.initial_composition import InitialComposition
@@ -76,11 +76,12 @@ photo_rate_constants = {
 
 # dry deposition reactions
 dry_deposition_rate_constants = {
-    loss_rate_name(definition): definition for definition in depositing_species(species)
+    loss_reaction_name(definition): definition
+    for definition in depositing_species(species)
 }
 dry_deposition_reactions = [
     mc.FirstOrderLoss(
-        name=loss_rate_name(definition).removeprefix("LOSS."),
+        name=loss_reaction_name(definition).removeprefix("LOSS."),
         reactants=[MICM_SPECIES[definition.name]],
         gas_phase=gas,
     )

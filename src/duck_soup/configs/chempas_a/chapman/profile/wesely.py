@@ -29,7 +29,9 @@ COMPILED_COLUMNS = 20_000
 CATEGORIES = dict(enumerate(LandCoverTypes))
 RANGES = {
     var.name: (
-        (0, len(CATEGORIES) - 1) if var.definition == variables.land_cover else var.definition.range
+        (0, len(CATEGORIES) - 1)
+        if var.definition == variables.land_cover
+        else var.definition.range
     )
     for var in requested_variables(wesely)
 }
