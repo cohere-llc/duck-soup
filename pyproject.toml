@@ -1,0 +1,12 @@
+[project]
+name = "duck-soup"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "quacs[micm]",
+]
+
+[tool.uv.sources]
+quacs = { git = "https://github.com/cohere-llc/quacs" }
