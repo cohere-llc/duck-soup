@@ -20,12 +20,10 @@ SAMPLES = 50
 INTERPRETED_COLUMNS = 200
 COMPILED_COLUMNS = 20_000
 
-RANGES = {var.name: var.definition.range for var in requested_variables(photo_bomb)}
-
 
 def run(ncolumns: int, compiled: bool) -> ProfileReport:
     return profile(
-        photo_bomb, SimpleHost(ncolumns, NLEVELS, compiled), RANGES, samples=SAMPLES
+        photo_bomb, SimpleHost(ncolumns, NLEVELS, compiled), samples=SAMPLES
     )
 
 

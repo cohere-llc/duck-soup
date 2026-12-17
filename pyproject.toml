@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "mypy>=2.5.0",
+    "pytest>=9.2.0",
     "quacs[micm]",
     "ruff>=0.17.7",
 ]
@@ -20,7 +21,10 @@ build-backend = "uv_build"
 quacs = { git = "https://github.com/cohere-llc/quacs" }
 
 [tool.ruff.format]
-exclude = ["src/duck_soup/parameterizations/dry_deposition/wesely/land_data.py"]
+exclude = [
+    "src/duck_soup/parameterizations/dry_deposition/wesely/land_data.py",
+    "tests/parameterizations/dry_deposition/wesely/wesely_original.py",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

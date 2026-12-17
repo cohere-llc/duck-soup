@@ -28,12 +28,7 @@ COMPILED_COLUMNS = 20_000
 # Set the range of land cover types to the default Wesely set
 CATEGORIES = dict(enumerate(LandCoverTypes))
 RANGES = {
-    var.name: (
-        (0, len(CATEGORIES) - 1)
-        if var.definition == variables.land_cover
-        else var.definition.range
-    )
-    for var in requested_variables(wesely)
+    variables.land_cover.name: (0, len(CATEGORIES) - 1)
 }
 
 
