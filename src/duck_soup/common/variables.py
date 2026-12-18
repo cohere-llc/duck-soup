@@ -47,6 +47,13 @@ class air_density(PerCell[float]):
     )
 
 
+class air_mass_density(PerCell[float]):
+    """Mass of air per volume"""
+
+    units = "kg m-3"
+    expected_range = (1e-10, 2)
+
+
 class dry_air_density(PerCell[float]):
     """Mass of dry air per volume"""
 
@@ -59,6 +66,13 @@ class wind_speed(PerCell[float]):
 
     units = "m s-1"
     expected_range = (0, 100)
+
+
+class wind_speed_10m(PerSurfaceCell[float]):
+    """Horizontal wind speed 10 m above the surface"""
+
+    units = "m s-1"
+    expected_range = (0, 50)
 
 
 class specific_humidity(PerCell[float]):
@@ -110,6 +124,13 @@ class soil_moisture(PerSurfaceCell[float]):
     expected_range = (0, 1)
 
 
+class soil_wetness(PerSurfaceCell[float]):
+    """Wetness of the soil near its top, from 0 for dry soil to 1 for saturated soil"""
+
+    units = "1"
+    expected_range = (0, 1)
+
+
 class precipitation_rate(PerSurfaceCell[float]):
     """Rate of rainfall at the surface, as a depth of water per time"""
 
@@ -121,6 +142,27 @@ class land_cover(PerSurfaceCell[int]):
     """Land cover category of the surface, as the host application numbers them"""
 
     units = "1"
+
+
+class is_land(PerSurfaceCell[bool]):
+    """Whether the surface is land, and not ocean or sea ice"""
+
+    units = "1"
+
+
+class lake_fraction(PerSurfaceCell[float]):
+    """Fraction of the surface that is covered by lakes"""
+
+    units = "1"
+    expected_range = (0, 1)
+
+
+class dust_source_erodibility(PerSurfaceCell[float]):
+    """How readily the surface gives up dust to the wind, from 0 for a surface that is
+    not a source of dust to 1 for the strongest sources"""
+
+    units = "1"
+    expected_range = (0, 1)
 
 
 class month(PerDomain[int]):

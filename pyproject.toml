@@ -24,10 +24,13 @@ quacs = { git = "https://github.com/cohere-llc/quacs" }
 exclude = [
     "src/duck_soup/parameterizations/dry_deposition/wesely/land_data.py",
     "tests/parameterizations/dry_deposition/wesely/wesely_original.py",
+    "tests/parameterizations/dust_emission/ginoux/ginoux_original.py",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Test files in different folders can have the same name.
+addopts = ["--import-mode=importlib"]
 
 [tool.mypy]
 strict = true
