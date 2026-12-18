@@ -22,10 +22,10 @@ from typing import Any
 import musica.mechanism_configuration as mc
 import numpy as np
 import pytest
-from quacs.micm import AerosolState
 from quacs.profiler import ProfileReport, SimpleHost, profile
 
 from duck_soup.common import variables
+from duck_soup.common.aerosol import AerosolState
 from duck_soup.parameterizations.dust_emission.ginoux import (
     GOCART2G,
     DustSource,

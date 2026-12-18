@@ -15,6 +15,9 @@ The parameterization set can be built into a Python package and published to pyp
 │   ├── common/
 │   │   ├── variables.py
 │   │   ├── constants.py
+│   │   ├── chemistry.py
+│   │   ├── solver.py
+│   │   ├── aerosol.py
 │   ├── configs/
 │   │   ├── chempas-a/
 │   │   │   ├── chapman/
@@ -53,6 +56,30 @@ etc. Importantly, it _does not_ need to hold every variable needed for every par
 Individual parameterizations can define variables, and even share them (like photolysis rate
 constants). The `common/variables.py` variables are a convenience for easily locating
 and avoiding duplication of the most commonly used variables.
+
+`common/` also holds the code that connects QUACS to
+[MUSICA](https://github.com/NCAR/musica). QUACS and MUSICA do not depend on each other:
+a configuration builds a MICM solver with the `musica` package, with any mechanism,
+solver type and solver parameters, and gives it to `chemistry.MicmChemistry`, which is
+a QUACS parameterization that solves each column with it.
+
+```python
+solver = musica.MICM(mechanism=mechanism, solver_type=musica.SolverType.rosenbrock)
+chemistry = MicmChemistry(solver, species=..., rate_parameters=..., temperature=..., ...)
+```
+
+- `chemistry.py`: `MicmChemistry`, and `host_species`, which makes a MICM species from
+  a QUACS variable.
+- `solver.py`: `MicmColumn`, which gives the functions that QUACS applies to a column
+  access to the state of a MICM solver, and lets them solve it. `MicmChemistry` uses
+  it. Use it directly for a solve that `MicmChemistry` does not cover.
+- `aerosol.py`: `AerosolState`, the state of the aerosol of a mechanism, which
+  parameterizations add particles to and read from.
+
+These need views of the state of a solver and a solve function that the last release
+of `musica` (0.19.0) does not have yet. Until a release has them, `pyproject.toml` and
+the `Containerfile` build `musica` from a development branch, which needs a C++
+compiler and CMake and takes about a minute.
 
 The `mechanisms/` folder holds MUSICA configurations for specific chemical mechanisms. The
 `species.py` defines all the properties related to a specific species. This allows

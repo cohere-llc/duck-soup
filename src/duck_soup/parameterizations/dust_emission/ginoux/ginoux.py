@@ -41,9 +41,9 @@ from typing import Annotated, Any
 
 from quacs import PerSurfaceCell, QuacsState, VariableSpec, define
 from quacs.accessors import Column, Variable
-from quacs.micm import AerosolState, Particles
 
 from duck_soup.common import variables
+from duck_soup.common.aerosol import AerosolState, Particles
 
 from ._helpers import INPUTS, tables, validate
 from .constants import GRAV

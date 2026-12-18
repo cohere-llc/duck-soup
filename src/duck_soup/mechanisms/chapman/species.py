@@ -7,8 +7,8 @@ from collections.abc import Callable
 import musica.mechanism_configuration as mc
 import numpy as np
 from quacs import PerCell, VariableSpec
-from quacs.micm import host_species
 
+from duck_soup.common.chemistry import host_species
 from duck_soup.parameterizations.dry_deposition.wesely import (
     LamarqueUptake,
     Reference,

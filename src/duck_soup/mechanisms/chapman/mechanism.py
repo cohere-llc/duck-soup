@@ -18,11 +18,13 @@ import inspect
 from collections.abc import Iterable
 from typing import Any
 
+import musica
 import musica.mechanism_configuration as mc
-from quacs.micm import AerosolState, MicmChemistry
 from quacs.variables import Definition
 
 from duck_soup.common import variables
+from duck_soup.common.aerosol import AerosolState
+from duck_soup.common.chemistry import MicmChemistry
 
 from . import aerosol, species
 from .species import O2, O3, O
@@ -96,6 +98,8 @@ class Chapman(MicmChemistry):
     `musica.mechanism_configuration`, that carry the phases of
     `duck_soup.mechanisms.chapman.aerosol`. `aerosol` is the state of that aerosol, for
     parameterizations that add to it or read from it.
+
+    `solver_type` is the `musica.SolverType` of the MICM solver.
     """
 
     def __init__(
@@ -106,12 +110,13 @@ class Chapman(MicmChemistry):
         dry_deposition_rate_constants: Iterable[Definition],
         dry_deposition_reactions: list[Any],
         aerosol_representations: Iterable[Any] = (),
+        solver_type: Any = musica.SolverType.rosenbrock,
     ) -> None:
         representations = list(aerosol_representations)
         mechanism = get_mechanism(dry_deposition_reactions, representations)
         self._aerosol_state = AerosolState(mechanism) if representations else None
         super().__init__(
-            mechanism,
+            musica.MICM(mechanism=mechanism, solver_type=solver_type),
             species={key: species.host_variables.get(key) for key in micm_species},
             rate_parameters={
                 **photolysis_rate_constants,

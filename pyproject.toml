@@ -5,9 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "musica",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
-    "quacs[micm]",
+    "quacs",
     "ruff>=0.17.7",
 ]
 
@@ -19,6 +20,14 @@ build-backend = "uv_build"
 
 [tool.uv.sources]
 quacs = { git = "https://github.com/cohere-llc/quacs" }
+# Until a release of musica has the state views and the solve function that
+# `duck_soup.common.solver` uses, musica is built from this branch.
+musica = { git = "https://github.com/mattldawson/musica", branch = "develop-quackify-musica" }
+
+# TUV-x and CARMA are not used, and need a Fortran compiler and NetCDF to build.
+[tool.uv.config-settings-package.musica]
+"cmake.define.MUSICA_ENABLE_TUVX" = "OFF"
+"cmake.define.MUSICA_ENABLE_CARMA" = "OFF"
 
 [tool.ruff.format]
 exclude = [

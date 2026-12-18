@@ -11,6 +11,15 @@ RUN dnf -y install \
 
 ENV MPAS_ROOT=/mpas
 
+# The branch has the version number of the last release, so a musica that is already
+# installed is removed first. pip would keep it otherwise.
+ARG MUSICA_PYTHON_GIT_REF=develop-quackify-musica
+RUN /usr/local/quacs-venv/bin/pip uninstall -y musica \
+    && /usr/local/quacs-venv/bin/pip install --no-cache-dir \
+        --config-settings=cmake.define.MUSICA_ENABLE_TUVX=OFF \
+        --config-settings=cmake.define.MUSICA_ENABLE_CARMA=OFF \
+        "musica @ git+https://github.com/mattldawson/musica@${MUSICA_PYTHON_GIT_REF}"
+
 COPY . duck-soup
 
 # Install the duck-soup package into the QUACS virtual environment
