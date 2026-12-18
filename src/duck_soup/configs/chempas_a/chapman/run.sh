@@ -269,8 +269,8 @@ cat > namelist.atmosphere << EOF
 EOF
 
 # ---- Create atmosphere streams ----
-# The output has the chemical species (in scalars), the meteorology, and the land
-# surface fields that a dry deposition scheme uses.
+# The output has the chemical species and the dust (in scalars), the meteorology, and
+# the land surface fields that the dry deposition and dust emission schemes use.
 cat > streams.atmosphere << EOF
 <streams>
 
@@ -295,6 +295,8 @@ cat > streams.atmosphere << EOF
     <var name="latCell"/>
     <var name="lonCell"/>
     <var name="zgrid"/>
+    <var name="areaCell"/>
+    <var name="rho"/>
     <var name="surface_pressure"/>
     <var name="pressure_base"/>
     <var name="pressure_p"/>

@@ -11,12 +11,17 @@ import musica.mechanism_configuration as mc
 from quacs.variables import is_definition
 
 from duck_soup.mechanisms.chapman import species
+from duck_soup.mechanisms.chapman.aerosol import dust, mineral
 from duck_soup.mechanisms.chapman.mechanism import Chapman, gas
 from duck_soup.parameterizations.dry_deposition.wesely import (
     WESELY_DATA,
     WeselyDeposition,
     depositing_species,
     loss_reaction_name,
+)
+from duck_soup.parameterizations.dust_emission.ginoux import (
+    GOCART2G,
+    GinouxDustEmission,
 )
 from duck_soup.parameterizations.photolysis.photo_bomb import PhotoBomb
 from duck_soup.parameterizations.util.initial_composition import InitialComposition
@@ -96,6 +101,23 @@ wesely = WeselyDeposition(
 )
 
 # ----------------------------------------------
+# Aerosol
+# ----------------------------------------------
+
+# The dust is held in a section for each size class that the dust source emits. The
+# parameterizations do not depend on this choice: the aerosol could hold the dust in
+# other sections, or in modes.
+DUST_SECTIONS = [
+    mc.UniformSection(
+        name=f"bin_{i + 1}",
+        phases=[mineral],
+        min_radius=size_class.min_radius,
+        max_radius=size_class.max_radius,
+    )
+    for i, size_class in enumerate(GOCART2G.size_classes)
+]
+
+# ----------------------------------------------
 # MICM: Chapman
 # ----------------------------------------------
 
@@ -105,7 +127,18 @@ try:
         photolysis_rate_constants=photo_rate_constants,
         dry_deposition_rate_constants=dry_deposition_rate_constants,
         dry_deposition_reactions=dry_deposition_reactions,
+        aerosol_representations=DUST_SECTIONS,
     )
 except Exception as err:
     print(err)
     raise
+
+# The variables that hold the state of the aerosol, which the chemistry owns
+AEROSOL_VARS = chapman.aerosol.variables
+
+# ----------------------------------------------
+# Ginoux dust emission
+# ----------------------------------------------
+
+# The dust that is emitted is added to the mineral phase of the aerosol.
+ginoux = GinouxDustEmission(chapman.aerosol, mineral, {dust: 1.0}, GOCART2G)

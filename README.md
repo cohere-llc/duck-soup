@@ -175,7 +175,7 @@ script
    The results, including the variables defined by the parameterizations, are
    in the MPAS output file:
    ```bash
-   ncdump -h data/cfsr_480km/output.nc | grep -E "ozone|oxygen|air_"
+   ncdump -h data/cfsr_480km/output.nc | grep -E "ozone|oxygen|mineral"
    ```
 
 2. Plot the output and save it to the mounted folder:
@@ -186,9 +186,15 @@ script
    You should see something like:
    ```
    ozone at the start, everywhere:         0.100 mg kg-1
-   ozone at the end, highest level:        0.416 to 4.064 mg kg-1
-   ozone at the end, lowest level:         0.100 mg kg-1
+   ozone at the end, highest level:        0.413 to 3.885 mg kg-1
+   ozone at the end, lowest level:         0.088 mg kg-1
    smallest and largest oxygen at the end: 0.2314 and 0.2314 kg kg-1
+   dust in the atmosphere at the end:      15.11 Tg
+   most dust in a column at the end:       4.10 g m-2
    ```
 
-   You should also see two images in the output folder.
+   You should also see three images in the output folder.
+
+   The dust is emitted by the Ginoux scheme into an aerosol with five sections. MPAS
+   has a tracer for the dust in each section, named `bin_<n>.mineral.dust`. Nothing
+   removes the dust yet, so it builds up over the run.

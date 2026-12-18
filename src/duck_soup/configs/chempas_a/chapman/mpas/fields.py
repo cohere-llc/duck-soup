@@ -59,6 +59,18 @@ class uReconstructMeridional(PerCell[float]):
     units = "m s-1"
 
 
+class u10(PerSurfaceCell[float]):
+    """Eastward wind 10 m above the surface"""
+
+    units = "m s-1"
+
+
+class v10(PerSurfaceCell[float]):
+    """Northward wind 10 m above the surface"""
+
+    units = "m s-1"
+
+
 class zgrid(PerInterface[float]):
     """Height of the interfaces between grid cells above mean sea level"""
 
@@ -70,6 +82,18 @@ class smois(PerSurfaceCell[float]):
 
     units = "m3 m-3"
     extra_dimension = HOST_SIZED
+
+
+class isltyp(PerSurfaceCell[int]):
+    """Dominant soil category"""
+
+    units = "1"
+
+
+class vegfra(PerSurfaceCell[float]):
+    """Fraction of the surface that is covered by green vegetation"""
+
+    units = "percent"
 
 
 class rainncv(PerSurfaceCell[float]):

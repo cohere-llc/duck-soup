@@ -31,3 +31,9 @@ MODIS_TO_WESELY = {
     20: Wesely.BARREN,  # Barren Tundra
     21: Wesely.WATER,  # Lake
 }
+
+# The category of lakes
+LAKE = 21
+
+# The category of the land that dust is emitted from: Barren or Sparsely Vegetated
+BARREN = 16
